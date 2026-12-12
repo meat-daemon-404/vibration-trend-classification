@@ -412,9 +412,8 @@ def classify(ts, vs):
 
 def solve_one(ts, vs):
     label, tau, _ = classify(ts, vs)
-    t0, t1 = ts[0], ts[-1]
     if tau is not None:
-        tau = min(max(tau, t0), t1)
+        tau = min(max(tau, ts[0]), ts[-1])
     return label, tau
 
 def main():
