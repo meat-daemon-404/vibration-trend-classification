@@ -416,6 +416,27 @@ def solve_one(ts, vs):
         tau = min(max(tau, ts[0]), ts[-1])
     return label, tau
 
+def solve_case(case):
+    """Reject unusable JSON samples as a unit; never realign the two arrays."""
+    insufficient = 'insufficient_data', None
+    if not isinstance(case, dict):
+        return insufficient
+    ts, vs = case.get('timestamps'), case.get('values')
+    if not isinstance(ts, list) or not isinstance(vs, list) or len(ts) != len(vs):
+        return insufficient
+
+    def finite_number(x):
+        # bool is a subclass of int, but a JSON boolean is not a reading.
+        return type(x) in (int, float) and math.isfinite(x)
+
+    try:
+        if not all(finite_number(t) and finite_number(v) and v > 0 for t, v in zip(ts, vs)):
+            return insufficient
+        return solve_one(ts, vs)
+    except OverflowError:
+        # A huge integer can overflow isfinite, or finite inputs can overflow a fit.
+        return insufficient
+
 def main():
     in_dir = os.environ.get('MAKEFUN_INPUT_DIR', '/input')
     out_dir = os.environ.get('MAKEFUN_OUTPUT_DIR', '/output')
@@ -425,7 +446,7 @@ def main():
             continue
         with open(os.path.join(in_dir, name), encoding='utf-8') as f:
             case = json.load(f)
-        label, tau = solve_one(case['timestamps'], case['values'])
+        label, tau = solve_case(case)
         out = {'label': label, 'onset_time': tau}
         with open(os.path.join(out_dir, name[:-3]+'.out'), 'w', encoding='utf-8') as f:
             f.write(json.dumps(out)+'\n')
