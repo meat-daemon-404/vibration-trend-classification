@@ -40,6 +40,13 @@ MAKEFUN_INPUT_DIR=/path/to/inputs MAKEFUN_OUTPUT_DIR=/path/to/outputs python3 ma
 Python 3.13, standard library only, deterministic — running it twice on the
 same inputs produces byte-identical outputs.
 
+The CLI expects two equal-length arrays of finite numbers, with positive
+amplitudes. For a decoded case with missing or mismatched arrays, invalid
+readings (including booleans), or a raised `OverflowError`, it writes
+`{"label": "insufficient_data", "onset_time": null}` and continues with the
+next file. It never drops individual readings to repair a case. JSON parsing
+and file errors still surface.
+
 ## Validation
 
 - 8/8 provided dev cases pass under the kit's checker (label + onset within
